@@ -1,6 +1,9 @@
 {
   "name": "supportbot-pro",
   "private": true,
+  "scripts": {
+    "postinstall": "cd packages/database && npx prisma generate"
+  },
   "workspaces": [
     "apps/*",
     "packages/*"
