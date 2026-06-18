@@ -1,0 +1,79 @@
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl  = env("DIRECT_URL")
+  extensions = [vector]
+}
+
+model User {
+  id        String   @id @default(uuid())
+  discordId String   @unique
+  username  String
+  avatar    String?
+  tickets   Ticket[]
+}
+
+model Server {
+  id               String            @id @default(uuid())
+  guildId          String            @unique
+  name             String
+  ownerId          String
+  knowledgeSources KnowledgeSource[]
+  documents        Document[]
+  embeddings       Embedding[]
+  tickets          Ticket[]
+  subscriptions    Subscription[]
+}
+
+model KnowledgeSource {
+  id        String   @id @default(uuid())
+  serverId  String
+  type      String
+  sourceUrl String?
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Document {
+  id        String   @id @default(uuid())
+  serverId  String
+  filename  String
+  content   String
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Embedding {
+  id        String   @id @default(uuid())
+  serverId  String
+  vector    Unsupported("vector(1536)")?
+  metadata  Json?
+  server    Server   @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}
+
+model Ticket {
+  id            String         @id @default(uuid())
+  serverId      String
+  userId        String
+  status        String
+  server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversations Conversation[]
+}
+
+model Conversation {
+  id       String @id @default(uuid())
+  ticketId String
+  message  String
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+}
+
+model Subscription {
+  id       String @id @default(uuid())
+  serverId String
+  plan     String
+  server   Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+}

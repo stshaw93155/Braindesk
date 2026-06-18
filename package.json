@@ -1,0 +1,8 @@
+{
+  "name": "supportbot-pro",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
